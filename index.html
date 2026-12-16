@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light" />
   <title>SCALAM - Granja Avícola | Registro de Envío de Huevos</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
@@ -18,14 +19,14 @@
         </div>
       </div>
       <div class="topbar-actions">
-        <button type="button" id="btnLoadExample" class="btn btn-ghost" title="Cargar los datos del formato de ejemplo">
+        <button type="button" id="btnLoadExample" class="btn btn-sky-outline" title="Cargar los datos del formato de ejemplo">
           Cargar ejemplo
         </button>
         <button type="button" id="btnClearAll" class="btn btn-danger-outline" title="Iniciar un nuevo envío en blanco">
           Limpiar todo
         </button>
         <button type="button" id="btnExportExcel" class="btn btn-excel">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
             <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
             <polyline points="14 2 14 8 20 8"/>
             <line x1="9" y1="13" x2="15" y2="19"/>
@@ -34,7 +35,7 @@
           Exportar Excel (.xlsx)
         </button>
         <button type="button" id="btnPrintPdf" class="btn btn-primary">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
             <polyline points="6 9 6 2 18 2 18 9"/>
             <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
             <rect x="6" y="14" width="12" height="8"/>
@@ -47,8 +48,8 @@
     <main class="workspace">
       <!-- Panel izquierdo: Formulario de ingreso (no se imprime) -->
       <aside class="control-panel no-print">
-        <section class="card">
-          <h2 class="card-title">1. Datos del Envío</h2>
+        <section class="card card-sky">
+          <h2 class="card-title"><span class="step-pill step-sky">1</span> Datos del Envío</h2>
           <div class="form-grid">
             <div class="form-group">
               <label for="inputFecha">Fecha de cargue / envío</label>
@@ -65,8 +66,8 @@
           </div>
         </section>
 
-        <section class="card">
-          <h2 class="card-title">2. Agregar Huevos al Cargue</h2>
+        <section class="card card-royal">
+          <h2 class="card-title"><span class="step-pill step-royal">2</span> Agregar Huevos al Cargue</h2>
 
           <div class="mode-tabs" role="tablist">
             <button type="button" id="tabUnitMode" class="mode-tab active" role="tab" aria-selected="true">
@@ -80,8 +81,15 @@
           <!-- Modo 1: Agregar por unidad (Gaveta completa / Cubeta / Sueltos) -->
           <form id="eggEntryForm" class="entry-form" autocomplete="off">
             <div class="form-group">
-              <label for="selectCodigo">Código del huevo</label>
-              <select id="selectCodigo" required></select>
+              <label id="labelSelectCodigo" for="btnTriggerSelectCodigo">Código del huevo</label>
+              <div class="code-dropdown" id="codeDropdownUnit">
+                <select id="selectCodigo" class="sr-only" tabindex="-1" aria-hidden="true" required></select>
+                <button type="button" id="btnTriggerSelectCodigo" class="code-dropdown-trigger" aria-haspopup="listbox" aria-expanded="false">
+                  <span class="code-dropdown-selected"></span>
+                  <span class="code-dropdown-chevron" aria-hidden="true">&#9662;</span>
+                </button>
+                <div class="code-dropdown-menu hidden" role="listbox" aria-labelledby="labelSelectCodigo"></div>
+              </div>
             </div>
 
             <div class="form-row-2">
@@ -129,8 +137,15 @@
 
             <form id="gavetaItemForm" class="entry-form" autocomplete="off">
               <div class="form-group">
-                <label for="builderCodigo">Código a incluir</label>
-                <select id="builderCodigo" required></select>
+                <label id="labelBuilderCodigo" for="btnTriggerBuilderCodigo">Código a incluir</label>
+                <div class="code-dropdown" id="codeDropdownBuilder">
+                  <select id="builderCodigo" class="sr-only" tabindex="-1" aria-hidden="true" required></select>
+                  <button type="button" id="btnTriggerBuilderCodigo" class="code-dropdown-trigger" aria-haspopup="listbox" aria-expanded="false">
+                    <span class="code-dropdown-selected"></span>
+                    <span class="code-dropdown-chevron" aria-hidden="true">&#9662;</span>
+                  </button>
+                  <div class="code-dropdown-menu hidden" role="listbox" aria-labelledby="labelBuilderCodigo"></div>
+                </div>
               </div>
 
               <div class="form-row-2">
@@ -171,9 +186,9 @@
           </div>
         </section>
 
-        <section class="card">
+        <section class="card card-teal">
           <div class="card-header-row">
-            <h2 class="card-title">3. Movimientos Ingresados</h2>
+            <h2 class="card-title"><span class="step-pill step-teal">3</span> Movimientos Ingresados</h2>
             <span id="entriesBadge" class="pill-count">0</span>
           </div>
           <p class="helper-note">

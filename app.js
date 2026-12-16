@@ -143,6 +143,94 @@
     btnPrintPdf: document.getElementById('btnPrintPdf')
   };
 
+  const openDropdownClosers = [];
+
+  function closeAllCodeDropdowns(exceptContainer) {
+    for (const closeFn of openDropdownClosers) {
+      closeFn(exceptContainer);
+    }
+  }
+
+  function setupCodeDropdown(containerId) {
+    const container = document.getElementById(containerId);
+    if (!container) return;
+
+    const selectEl = container.querySelector('select');
+    const triggerBtn = container.querySelector('.code-dropdown-trigger');
+    const selectedSlot = container.querySelector('.code-dropdown-selected');
+    const menuEl = container.querySelector('.code-dropdown-menu');
+
+    function renderSelected(codeValue) {
+      const meta = CODE_MAP.get(codeValue) || EGG_CODES[0];
+      selectedSlot.innerHTML = `
+        <span class="code-pill">${meta.code}</span>
+        <span class="code-option-desc">${meta.description}</span>
+      `;
+      const options = menuEl.querySelectorAll('.code-dropdown-option');
+      options.forEach((opt) => {
+        const isSelected = opt.dataset.value === meta.code;
+        opt.classList.toggle('selected', isSelected);
+        opt.setAttribute('aria-selected', String(isSelected));
+      });
+    }
+
+    function setOpen(isOpen) {
+      if (isOpen) {
+        closeAllCodeDropdowns(container);
+      }
+      menuEl.classList.toggle('hidden', !isOpen);
+      triggerBtn.setAttribute('aria-expanded', String(isOpen));
+      container.classList.toggle('open', isOpen);
+      if (isOpen) {
+        const currentOpt = menuEl.querySelector('.code-dropdown-option.selected');
+        if (currentOpt) {
+          currentOpt.scrollIntoView({ block: 'nearest' });
+        }
+      }
+    }
+
+    openDropdownClosers.push((except) => {
+      if (except !== container) setOpen(false);
+    });
+
+    menuEl.innerHTML = EGG_CODES.map((item) => `
+      <button type="button" class="code-dropdown-option" role="option" data-value="${item.code}" aria-selected="false">
+        <span class="code-pill">${item.code}</span>
+        <span class="code-option-desc">${item.description}</span>
+      </button>
+    `).join('');
+
+    renderSelected(selectEl.value || EGG_CODES[0].code);
+
+    triggerBtn.addEventListener('click', () => {
+      const isCurrentlyOpen = !menuEl.classList.contains('hidden');
+      setOpen(!isCurrentlyOpen);
+    });
+
+    triggerBtn.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        const currentIdx = EGG_CODES.findIndex((c) => c.code === selectEl.value);
+        const step = e.key === 'ArrowDown' ? 1 : -1;
+        const nextIdx = (currentIdx + step + EGG_CODES.length) % EGG_CODES.length;
+        selectEl.value = EGG_CODES[nextIdx].code;
+        renderSelected(selectEl.value);
+      } else if (e.key === 'Escape') {
+        setOpen(false);
+      }
+    });
+
+    menuEl.addEventListener('click', (e) => {
+      const optBtn = e.target.closest('.code-dropdown-option');
+      if (!optBtn) return;
+      const val = optBtn.dataset.value;
+      selectEl.value = val;
+      renderSelected(val);
+      setOpen(false);
+      triggerBtn.focus();
+    });
+  }
+
   function populateDropdownAndCatalog() {
     const optionsHtml = EGG_CODES.map(
       (item) => `<option value="${item.code}">${item.code} — ${item.description}</option>`
@@ -150,6 +238,21 @@
 
     els.selectCodigo.innerHTML = optionsHtml;
     els.builderCodigo.innerHTML = optionsHtml;
+
+    setupCodeDropdown('codeDropdownUnit');
+    setupCodeDropdown('codeDropdownBuilder');
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.code-dropdown')) {
+        closeAllCodeDropdowns(null);
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeAllCodeDropdowns(null);
+      }
+    });
 
     els.catalogGrid.innerHTML = EGG_CODES.map(
       (item) => `<div class="catalog-item" title="${item.description}"><strong>${item.code}:</strong> ${item.short}</div>`
